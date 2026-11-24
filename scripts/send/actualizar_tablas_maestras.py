@@ -12,6 +12,8 @@ from sqlalchemy import create_engine
 from dotenv import load_dotenv
 import logging
 from prefect import flow, task, get_run_logger
+from prefect.context import get_run_context
+from prefect.deployments import run_deployment
 from datetime import datetime
 import time
 from psycopg2 import sql
@@ -19,6 +21,20 @@ from psycopg2 import errors as pg_errors
 
 from flujo_maestro_replica_datos import flujo_maestro, generar_nombre_archivo
 from refresh_t055_condcompra import refresh_t055_condcompra
+
+
+@task(retries=2, retry_delay_seconds=30)
+def programar_stock_diario(master_run_id: str) -> str:
+    """Queue the independent stock writer after the completed T060 source cycle."""
+    run = run_deployment(
+        name="cnx-stock-daily/stock-diario-test-prod",
+        parameters={"source_cycle_evidence": f"etl-master:{master_run_id}"},
+        idempotency_key=f"stock-daily-{master_run_id}",
+        timeout=0,
+        as_subflow=False,
+    )
+    get_run_logger().info("Carga de stk_stock programada en Prefect: %s", run.id)
+    return str(run.id)
 
 # ====================== CONFIGURACIÓN Y LOGGING ======================
 load_dotenv()
@@ -240,7 +256,7 @@ def vaciar_tabla(tabla_pg: str,
 
 
 @flow(name="actualizar_tablas_maestras")
-def actualizar_tablas_maestras():
+def actualizar_tablas_maestras(enqueue_stock: bool = False):
     logger = get_run_logger()
     errores: list[tuple[str, str]] = []
     tablas = [
@@ -312,6 +328,11 @@ def actualizar_tablas_maestras():
             f"Actualización de Tablas Maestras finalizada con {len(errores)} error(es): "
             f"{detalle}"
         )
+
+    if enqueue_stock:
+        programar_stock_diario(str(get_run_context().flow_run.id))
+    else:
+        logger.info("Carga diaria de stk_stock no solicitada en esta ejecución")
 
     print("✅ Actualización de Tablas Maestras finalizada sin errores.")
 

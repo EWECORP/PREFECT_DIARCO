@@ -93,6 +93,7 @@ BEGIN
         WHERE
 			OC_DETA.M_CUMPLIDA_PARCIAL ='N'
             AND OC_CABE.C_SITUAC = 1
+            AND OC_CABE.M_OC_MADRE ='N'
             AND (
                 CASE 
                     WHEN ART.M_VENDE_POR_PESO = 'S' THEN

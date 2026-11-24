@@ -26,7 +26,7 @@ deployments:
       name: dmz-diarco
       work_queue_name: replicas-dmz
     schedule:
-      cron:  "0 5 * * *"  # Todos los días a las 5 AM  (REV)
+      cron:  "0 3 * * *"  # Todos los días a las 5 AM  (REV)
       timezone: "America/Argentina/Buenos_Aires"
     parameters: {}
 
@@ -273,10 +273,11 @@ deployments:
     work_pool:
       name: dmz-diarco
       work_queue_name: default
+    parameters:
+      enqueue_stock: true
     schedule:
-      cron:  "50 5 * * *"   # Todos los días  a las 5:50 AM  (REV)
+      cron:  "15 4 * * *"   # Todos los días  a las 5:50 AM  (REV)
       timezone: "America/Argentina/Buenos_Aires"
-    parameters: {}  # Parámetros definidos al momento de ejecutar el flujo
 
   - name: MASTER_REFRESH_MAESTROS_POSTGRES_PROD
     entrypoint: scripts/send/refresh_tablas_maestras.py:main_flow
@@ -298,7 +299,7 @@ deployments:
       name: dmz-diarco
       work_queue_name: default
     schedule:
-      cron:  "30 5 * * *"   # Todos los días a las 5:30 AM  (REV)
+      cron:  "45 3 * * *"   # Todos los días a las 5:30 AM  (REV)
       timezone: "America/Argentina/Buenos_Aires"
     parameters: {}  # Parámetros definidos al momento de ejecutar el flujo
 
