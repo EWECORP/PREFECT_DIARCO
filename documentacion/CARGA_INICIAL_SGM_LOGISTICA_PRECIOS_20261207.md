@@ -4,11 +4,12 @@ Reconciliado el 08/12/2026 para la salida en vivo prevista el 09/12. El código 
 
 ## Estado comprobado
 
-- Se capturó el corte de precios `f01c8a4b-b954-4f78-a75f-245ebe06303f` desde `diarco_data`, con T055 extraída el 08/12 a las 05:02:19 ART.
-- La carga Barrio/General se publicó en PROD el **08/12/2026 a las 11:49 ART**: **799 listas/versiones iniciales PUBLISHED, 320.142 ítems, 393.689 descuentos y 43.095 vínculos**, para 412 proveedores y 108 sucursales reales. Las listas se dividen en 391 Barrio y 408 General.
-- La conciliación global y una verificación independiente coincidieron con el corte. Las 799 publicaciones tienen autor **`connexa-orquestador`**. La resolución SQL entrega 412.194 pares efectivos proveedor/artículo/sucursal; nueve casos de base, excepción, cero y ausencia coincidieron con SGM.
-- Se ensayó con rollback en TEST y PROD antes de confirmar la carga. El ensayo no dejó versiones del corte en TEST. PROD estaba vacío al comenzar. La segunda aplicación reconoció los 412 proveedores y conservó las huellas de identidad y `xmin` de las cinco tablas, sin duplicados ni modificaciones.
-- El publicador inicial está en `scripts/run_initial_prices.py` y sólo admite tablas vacías o reanudar exactamente el mismo corte. El publicador anterior por proveedor/sucursal no acepta este corte versión 7. La prueba de API/UI y el actualizador diario Barrio/General siguen pendientes.
+- **Foto completa publicada en PROD el 08/12/2026 a las 19:55 ART**, sin filtrar `T050.ok_compra`: **1.262 listas, 792.285 ítems, 834.908 descuentos y 68.082 vínculos**, para 650 proveedores, 8.775 artículos y 108 sucursales reales. Hay 620 listas Barrio y 642 General; todas tienen una sola versión inicial número 1 PUBLISHED. No se conservaron versiones anteriores.
+- Corte vigente `cf046c8a-2495-423e-9668-927927696a5e`, de la misma extracción T055 del 08/12 a las 05:02:19 ART. Contiene 1.048.727 filas positivas de origen e incluye las 643.769 antes excluidas por `ok_compra`; se agregaron 472.143 ítems después de consolidar Barrio. No se cambiaron flags de los maestros ni se agregó un filtro T051.
+- El ensayo completo en PROD pasó y terminó con rollback; se comprobaron los conteos originales y cero versiones del nuevo corte antes de confirmar una única transacción. Los dos INSERT antiguos de DBeaver que impedían tomar los bloqueos se cancelaron con autorización del usuario. Las 188 pruebas locales pasaron.
+- La conciliación global y los controles independientes coinciden con el corte. Todas las publicaciones tienen autor **`connexa-orquestador`**. La resolución SQL entrega 1.084.020 pares efectivos proveedor/artículo/sucursal y las nueve muestras de base, excepción, cero y ausencia coinciden con SGM. Se conservaron íntegros los 77 cálculos existentes y las identidades y condiciones anteriores, verificados por hashes.
+- El publicador está en `scripts/run_initial_prices.py`; `--previous-cut-dir` completa la única versión inicial de la misma extracción y preserva los UUID referenciados. Una repetición del mismo corte sólo verifica. El publicador anterior por proveedor/sucursal no acepta este corte versión 7. La prueba de API/UI y el actualizador diario Barrio/General siguen pendientes.
+- La segunda aplicación del corte completo reconoció que ya estaba publicado; las huellas de identidad y `xmin` de las cinco tablas quedaron idénticas, sin nuevas filas ni versiones ni actualizaciones.
 - La captura de este corte fue sólo de precios; no acredita una foto inicial de reposición. La carga se ejecutó desde Windows y no modificó `.env`, schedules ni código instalado en Linux.
 - Prefect confirmó el deployment diario en versión `2026.12.05-7e8e0ab63496`, a las 06:05 ART, con rama resiliente habilitada y precios deshabilitados. El deployment del preflight inicial no está publicado con el nombre previsto; la CLI funciona sin Prefect.
 
@@ -21,8 +22,9 @@ El contrato completo, los comandos Windows/Linux y los resultados están en el d
 3. General conserva precios positivos por sucursal real <300, sin fallback desde otra sucursal. El código 300 no se publica como sucursal, vínculo ni ítem específico.
 4. El neto es unitario (`i_lista_calculado`), moneda ARS y cantidad unitaria 1. Se preservan impuestos, costos y la secuencia de descuentos sin volver a aplicarlos al neto. El destino admite órdenes 1–6; 7–10 no cero bloquean el corte.
 5. El autor correcto de la carga inicial y diaria es `connexa-orquestador`, resuelto por usuario PAS en cada ambiente. La definición anterior con las palabras invertidas quedó corregida en código y pruebas.
+6. Los precios no se filtran por `T050.ok_compra`. Se mantienen las exclusiones de artículos dados de baja o marcados para baja, proveedor 9, artículo 61100 y proveedores fuera de tipo 1/4, junto con el alcance T100 acordado.
 
-El preflight usa captura inmutable, hashes y validación de claves. El writer inicial implementado prepara DRAFT, concilia y publica por proveedor en una transacción que abarca ambas listas, con journal por destino y reintento sin duplicar versiones. La continuidad diaria todavía debe implementar los cambios de versión y el retiro bajo ese mismo contrato.
+El preflight usa captura inmutable, hashes y validación de claves. La primera publicación puede confirmar por proveedor; la ampliación de alcance inicial concilia y confirma la foto completa en una sola transacción, manteniendo una única versión por lista. Los journals son por destino y el reintento no duplica versiones. La continuidad diaria todavía debe implementar los cambios de versión y el retiro bajo ese mismo contrato.
 
 ## Reposición: contrato y trabajo pendiente
 
