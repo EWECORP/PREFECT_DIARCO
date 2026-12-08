@@ -5,10 +5,11 @@ Reconciliado el 08/12/2026 para la salida en vivo prevista el 09/12. El código 
 ## Estado comprobado
 
 - Se capturó el corte de precios `f01c8a4b-b954-4f78-a75f-245ebe06303f` desde `diarco_data`, con T055 extraída el 08/12 a las 05:02:19 ART.
-- El plan Barrio/General propone **320.142 ítems, 412 proveedores y 108 sucursales reales**. Ambos destinos tienen cero referencias PAS faltantes y una referencia única al usuario correcto **`connexa-orquestador`**.
-- TEST y PROD alcanzaron `ready_for_resolution_test`. Es un preflight, no una publicación. La captura de este corte fue sólo de precios; no acredita una foto inicial de reposición.
-- PROD tenía cero cabeceras y versiones de listas de compra en la consulta de la mañana. Esta revisión no publicó listas ni modificó la configuración de las bases.
-- El publicador Barrio/General y la prueba funcional del backend siguen pendientes. El publicador anterior por proveedor/sucursal no acepta este corte versión 7.
+- La carga Barrio/General se publicó en PROD el **08/12/2026 a las 11:49 ART**: **799 listas/versiones iniciales PUBLISHED, 320.142 ítems, 393.689 descuentos y 43.095 vínculos**, para 412 proveedores y 108 sucursales reales. Las listas se dividen en 391 Barrio y 408 General.
+- La conciliación global y una verificación independiente coincidieron con el corte. Las 799 publicaciones tienen autor **`connexa-orquestador`**. La resolución SQL entrega 412.194 pares efectivos proveedor/artículo/sucursal; nueve casos de base, excepción, cero y ausencia coincidieron con SGM.
+- Se ensayó con rollback en TEST y PROD antes de confirmar la carga. El ensayo no dejó versiones del corte en TEST. PROD estaba vacío al comenzar. La segunda aplicación reconoció los 412 proveedores y conservó las huellas de identidad y `xmin` de las cinco tablas, sin duplicados ni modificaciones.
+- El publicador inicial está en `scripts/run_initial_prices.py` y sólo admite tablas vacías o reanudar exactamente el mismo corte. El publicador anterior por proveedor/sucursal no acepta este corte versión 7. La prueba de API/UI y el actualizador diario Barrio/General siguen pendientes.
+- La captura de este corte fue sólo de precios; no acredita una foto inicial de reposición. La carga se ejecutó desde Windows y no modificó `.env`, schedules ni código instalado en Linux.
 - Prefect confirmó el deployment diario en versión `2026.12.05-7e8e0ab63496`, a las 06:05 ART, con rama resiliente habilitada y precios deshabilitados. El deployment del preflight inicial no está publicado con el nombre previsto; la CLI funciona sin Prefect.
 
 ## Precios: decisiones vigentes
@@ -21,7 +22,7 @@ El contrato completo, los comandos Windows/Linux y los resultados están en el d
 4. El neto es unitario (`i_lista_calculado`), moneda ARS y cantidad unitaria 1. Se preservan impuestos, costos y la secuencia de descuentos sin volver a aplicarlos al neto. El destino admite órdenes 1–6; 7–10 no cero bloquean el corte.
 5. El autor correcto de la carga inicial y diaria es `connexa-orquestador`, resuelto por usuario PAS en cada ambiente. La definición anterior con las palabras invertidas quedó corregida en código y pruebas.
 
-El preflight usa captura inmutable, hashes y validación de claves. El writer futuro debe preparar DRAFT, conciliar y publicar por proveedor en una transacción que abarque ambas listas, con journal por destino y reintento sin duplicar versiones. La continuidad diaria debe utilizar el mismo contrato y controlar el retiro de listas.
+El preflight usa captura inmutable, hashes y validación de claves. El writer inicial implementado prepara DRAFT, concilia y publica por proveedor en una transacción que abarca ambas listas, con journal por destino y reintento sin duplicar versiones. La continuidad diaria todavía debe implementar los cambios de versión y el retiro bajo ese mismo contrato.
 
 ## Reposición: contrato y trabajo pendiente
 
@@ -47,7 +48,7 @@ La relación confirmada para el alcance de listas es `procurement_and_sourcing.p
 
 ## Una sola entrega
 
-Versión consolidada: **`2026.12.08-dee46202aa35`**, commit V2 **`064c840`**. Se verificaron 214 archivos, imports y 169 pruebas también desde una extracción independiente del paquete, con Python 3.12.10/Prefect 3.6.26. El SHA-256 y el inventario están en el manifiesto y en el archivo `.sha256` del paquete.
+La entrega vigente es **`2026.12.08-f08698c53841`**, commit V2 **`cc47186`**, identificada en `CNX_DIARCO_SYNC_V2/release_manifest.json`. Incorpora el publicador inicial, su verificador de muestras y la documentación de la carga real. Se verificaron **218 archivos y 177 pruebas** también desde una extracción independiente del paquete, con Python 3.12.10/Prefect 3.6.26. El SHA-256 y el inventario están en el manifiesto y en el archivo `.sha256` del paquete. La consolidación anterior `2026.12.08-dee46202aa35` no contenía todavía este writer.
 
 Se actualizaron las referencias remotas de ambos repositorios y no se encontraron ramas divergentes antes de consolidar. La definición anterior de actor, los documentos que declaraban que no se podía consultar PROD desde Windows y el paquete parcial del 07/12 quedaron sustituidos por el estado actual de V2.
 
