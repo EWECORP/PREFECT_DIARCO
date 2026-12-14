@@ -2,6 +2,16 @@
 
 Reconciliado el 08/12/2026 para la salida en vivo prevista el 09/12. El código operativo está en **CNX_DIARCO_SYNC_V2**. Este archivo conserva el contexto del origen y de reposición; el contrato operativo de precios está centralizado en [Carga inicial de precios SGM](../../CNX_DIARCO_SYNC_V2/docs/CARGA_INICIAL_PRECIOS_SGM.md). La referencia de versiones, flujos e instalaciones es [Operación vigente](../../CNX_DIARCO_SYNC_V2/docs/OPERACION_VIGENTE.md).
 
+## Actualización posterior del 14/12
+
+Se incorporaron en Connexa PROD **70.692 cambios propios de SGM**, mediante **151 versiones nuevas para 100 proveedores**, vigentes desde el 14/12. La transacción terminó a las 07:55 ART y quedó registrada en [Prefect](https://orquestador.connexa-cloud.com/runs/flow-run/13bd3a40-040a-487e-9220-d8b3dcff543a). Se conservaron las 150 versiones anteriores y sus referencias; la lista Barrio del proveedor 36506 es nueva. Los 170.168 ítems y 202.200 descuentos anteriores conservaron sus hashes. Las novedades de Connexa del proveedor 2676 también permanecieron intactas.
+
+El usuario confirmó que todavía no hubo envíos de precios desde Connexa a SGM y definió **`CONNEXA`** como identidad exclusiva para las futuras interfaces. El campo de usuario del último cambio de precio base es `char(10)`. Se aplicaron también 457 diferencias comerciales comprobadas entre fotos aunque su fecha base fuera anterior, amparadas por esa confirmación de que aún no hubo envíos; el supuesto no se reutiliza después de la primera exportación.
+
+La salida Connexa → SGM tiene un preflight implementado, pero **no un writer habilitado**: falta confirmar con SGM el circuito autorizado, sus recálculos y auditoría, y resolver el código SGM de un producto y el alcance de precios genéricos de GALL. No se escribió en SGM ni en sus réplicas. La comparación posterior no volvió a detectar como novedades Connexa las versiones recién recibidas de SGM. No se habilitó programación diaria ni se cambiaron los deployments existentes.
+
+El contrato actual, los pendientes y las rutinas están en [Intercambio de precios de compra](../../CNX_DIARCO_SYNC_V2/docs/INTERCAMBIO_PRECIOS_COMPRA_SGM.md). Los apartados siguientes describen la inicialización del 08/12.
+
 ## Estado comprobado
 
 - **Foto completa publicada en PROD el 08/12/2026 a las 19:55 ART**, sin filtrar `T050.ok_compra`: **1.262 listas, 792.285 ítems, 834.908 descuentos y 68.082 vínculos**, para 650 proveedores, 8.775 artículos y 108 sucursales reales. Hay 620 listas Barrio y 642 General; todas tienen una sola versión inicial número 1 PUBLISHED. No se conservaron versiones anteriores.
