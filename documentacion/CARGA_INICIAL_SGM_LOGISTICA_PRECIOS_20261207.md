@@ -2,6 +2,14 @@
 
 Reconciliado el 08/12/2026 para la salida en vivo prevista el 09/12. El código operativo está en **CNX_DIARCO_SYNC_V2**. Este archivo conserva el contexto del origen y de reposición; el contrato operativo de precios está centralizado en [Carga inicial de precios SGM](../../CNX_DIARCO_SYNC_V2/docs/CARGA_INICIAL_PRECIOS_SGM.md). La referencia de versiones, flujos e instalaciones es [Operación vigente](../../CNX_DIARCO_SYNC_V2/docs/OPERACION_VIGENTE.md).
 
+## Primer envío Connexa → SGM del 16/12
+
+Se publicó el artículo **72659 del proveedor 31820** a **60.862,36** en las **51 condiciones General existentes (<300)**, con autorización del usuario sobre el alcance. La lista Gazebos fue creada por `ctavernise` y publicada por `ldamico`. Se utilizó `DiarcoP.dbo.SD03_COND_COMPRA_COSTOS_UPDATE`, con usuario `CONNEXA`: 51 cambios T055 y 51 entradas T801, confirmados el 16/12 a las 12:28 ART. El ensayo previo revirtió completamente; la repetición no modificó T055 ni generó historial. T051, base Barrio 300 y la publicación Connexa conservaron sus hashes.
+
+La rutina manual v1 y los acuses centrales están implementados en V2. El contrato sólo cubre precios unitarios simples sobre claves existentes; descuentos, impuestos internos, altas nuevas y base 300 siguen bloqueados. No hay programación nueva ni despliegue Linux. La operación está centralizada en [Publicación de precios Connexa → SGM](../../CNX_DIARCO_SYNC_V2/docs/PUBLICACION_PRECIOS_CONNEXA_SGM.md).
+
+**Desde este envío ya no puede usarse `--no-prior-connexa-exports`.** El preflight consulta el recibo central y rechaza esa suposición aunque la réplica todavía esté retrasada. Los apartados siguientes conservan los antecedentes del 14/12 y 08/12.
+
 ## Actualización posterior del 14/12
 
 Se incorporaron en Connexa PROD **70.692 cambios propios de SGM**, mediante **151 versiones nuevas para 100 proveedores**, vigentes desde el 14/12. La transacción terminó a las 07:55 ART y quedó registrada en [Prefect](https://orquestador.connexa-cloud.com/runs/flow-run/13bd3a40-040a-487e-9220-d8b3dcff543a). Se conservaron las 150 versiones anteriores y sus referencias; la lista Barrio del proveedor 36506 es nueva. Los 170.168 ítems y 202.200 descuentos anteriores conservaron sus hashes. Las novedades de Connexa del proveedor 2676 también permanecieron intactas.
