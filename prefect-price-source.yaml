@@ -1,0 +1,21 @@
+prefect-version: 3.0.0
+name: diarco-price-source
+build: []
+push: []
+pull:
+  - prefect.deployments.steps.set_working_directory:
+      directory: /srv/ETL_DIARCO
+deployments:
+  - name: precios-refresco-fuente-prod
+    entrypoint: flows/refresh_purchase_prices.py:refresh_purchase_price_source
+    concurrency_limit: 1
+    work_pool:
+      name: dmz-diarco
+      work_queue_name: replicas-dmz
+      job_variables:
+        env:
+          CNX_PRICE_SOURCE_REFRESH_ENABLED: "false"
+    parameters:
+      env_file: /etc/connexa/etl-diarco.env
+      odbc_driver: ODBC Driver 18 for SQL Server
+    tags: [diarco, prices, source-refresh]
