@@ -1,5 +1,7 @@
 # Proyecto ETL_DIARCO
 
+**Precios PROD, cierre del 16/12/2026:** consultar [continuidad desde otra terminal](documentacion/CONTINUIDAD_PRECIOS_20261216.md). La entrada de 68 versiones ya se aplicó; los coordinadores están desplegados, con horarios inactivos y pendientes de habilitación automática.
+
 El [diccionario de equivalencias SGM → diarco_data → Connexa](documentacion/DICCIONARIO_EQUIVALENCIAS_SGM_DIARCO_DATA_CONNEXA.md) reúne los mapeos de tablas y campos verificados en el código, sus transformaciones y las interfaces Connexa aún en modo shadow.
 
 La estructura de SQL Server `data-sync`, sus definiciones SQL y la guía de recuperación están en [documentacion/data-sync](documentacion/data-sync/README.md).
